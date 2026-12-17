@@ -58,9 +58,10 @@ const askRoutes: FastifyPluginAsync = async (app) => {
 
       session = result.session;
 
-      await session.prompt(request.body.prompt);
-      const output = session.getLastAssistantText();
+      const response = await session.prompt(request.body.prompt);
+      request.log.info({ response }, "Raw prompt result");
 
+      const output = session.getLastAssistantText();
       request.log.info({
         output,
         outputType: typeof output,
