@@ -52,9 +52,10 @@ RUN npm run build
 # --------------------------------------------------
 FROM node:22-bookworm-slim AS runtime
 
-ENV NODE_ENV=production
-ENV PORT=3000
-ENV WORKSPACE=/workspace
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates \
+    && update-ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
