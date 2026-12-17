@@ -59,10 +59,16 @@ const askRoutes: FastifyPluginAsync = async (app) => {
       session = result.session;
 
       await session.prompt(request.body.prompt);
+      const output = session.getLastAssistantText();
+
+      request.log.info({
+        output,
+        outputType: typeof output,
+      }, "Pi execution completed");
 
       return {
         success: true,
-        output: session.getLastAssistantText(),
+        output: output,
       };
 
     } catch (error) {
