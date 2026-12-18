@@ -58,8 +58,22 @@ const askRoutes: FastifyPluginAsync = async (app) => {
 
       session = result.session;
 
-      const response = await session.prompt(request.body.prompt);
-      request.log.info({ response }, "Raw prompt result");
+      await session.prompt(request.body.prompt);
+
+      request.log.info({
+        isStreaming: session.isStreaming,
+        isIdle: session.isIdle,
+        retryAttempt: session.retryAttempt,
+        messages: session.messages.map((m: any) => ({
+          role: m.role,
+          stopReason: m.stopReason,
+          content: m.content?.map((c: any) => ({
+            type: c.type,
+            text: c.type === "text" ? c.text : undefined,
+          })),
+          errorMessage: m.errorMessage,
+        })),
+      }, "Pi session diagnostics");
 
       const output = session.getLastAssistantText();
       request.log.info({
